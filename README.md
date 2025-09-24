@@ -384,31 +384,6 @@ We welcome contributions! Areas of particular interest:
    make html
    ```
 
-## 📚 References & Citation
-
-This work builds upon several key research areas:
-
-**Differentiable Physics**:
-- Hu et al. "DiffTaichi: Differentiable Programming for Physical Simulation" (2020)
-- Macklin & Müller "Position Based Fluids" (2013)
-
-**Soft Robotics**:  
-- Rus & Tolley "Design, fabrication and control of soft robots" (2015)
-- Coevoet et al. "Software toolkit for modeling, simulation, and control of soft robots" (2017)
-
-**Co-Design Optimization**:
-- Spielberg et al. "Computational co-optimization of design and fabrication plans for 3D printing" (2017)
-
-If you use this software in your research, please cite:
-```bibtex
-@software{soft_gripper_codesign,
-  title={Computational Co-Design and Fabrication of Soft Robotic Grippers},
-  author={Your Name},
-  year={2024},
-  url={https://github.com/your-repo/soft-gripper-design}
-}
-```
-
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
