@@ -1,0 +1,157 @@
+# Configuration for Soft Gripper Co-Design Pipeline
+# This file controls all aspects of the simulation-to-fabrication workflow
+
+# ==============================================================================
+# 1. GRIPPER PARAMETERIZATION
+# ==============================================================================
+# Format for each parameter: [initial_value, lower_bound, upper_bound]
+gripper_params:
+  # Material properties of the silicone
+  material:
+    youngs_modulus: [200000, 50000, 500000]    # Young's modulus (Pa)
+    poissons_ratio: [0.45, 0.35, 0.49]        # Poisson ratio (dimensionless)
+  
+  # Morphological design parameters  
+  morphology:
+    finger_length: [0.08, 0.05, 0.15]         # Length of each finger (m)
+    finger_width: [0.02, 0.012, 0.035]        # Width/diameter of fingers (m)
+    chamber_height: [0.008, 0.004, 0.015]     # Height of pneumatic chambers (m)
+    chamber_wall: [0.002, 0.001, 0.005]       # Wall thickness around chambers (m)
+    base_curvature: [0.0, -0.1, 0.1]          # Initial finger curvature (1/m)
+
+# ==============================================================================
+# 2. TARGET OBJECT SPECIFICATION
+# ==============================================================================
+target_object:
+  mesh_path: "assets/raspberry.obj"           # Path to target object mesh
+  initial_position: [0.5, 0.08, 0.5]         # Starting position [x, y, z] (m)
+  # Material properties for the target object
+  youngs_modulus: 80000.0                     # Softer than gripper (Pa)
+  poissons_ratio: 0.42                        # Typical for organic materials
+  density: 800.0                              # kg/m³ (typical for fruits)
+
+# ==============================================================================
+# 3. SIMULATION PARAMETERS
+# ==============================================================================
+simulation:
+  # Temporal parameters
+  duration: 3.0                               # Total simulation time (s)
+  dt: 5.0e-5                                  # Time step size (s) - small for stability
+  
+  # Physical environment
+  gravity: [0, -9.81, 0]                      # Gravitational acceleration (m/s²)
+  
+  # Pneumatic actuation profile
+  actuation_pressure: 12000.0                 # Applied pressure (Pa) ~ 120 mbar
+  actuation_start_time: 0.8                   # When to start actuation (s)
+  actuation_ramp_time: 0.2                    # Time to ramp up pressure (s)
+  
+  # Simulation resolution
+  grid_resolution: 128                        # MPM grid size (power of 2)
+  particle_spacing: 0.003                     # Particle spacing (m)
+
+# ==============================================================================
+# 4. OPTIMIZATION SETTINGS  
+# ==============================================================================
+optimization:
+  # Objective function weights (higher = more important)
+  weights:
+    grasp: 1.0                                # Penalize distance from gripper to object
+    lift: 8.0                                 # Reward lifting the object
+    crush: 0.02                               # Penalize excessive forces on object
+    stability: 2.0                            # Reward stable grasping
+  
+  # Physical constraints
+  crush_force_threshold: 2.0                  # Force limit to avoid damage (N)
+  lift_height_target: 0.03                    # Target lift height (m)
+  stability_time: 1.0                         # Time to maintain stable grasp (s)
+  
+  # Optimization algorithm parameters
+  method: "L-BFGS-B"                          # Optimization algorithm
+  max_iterations: 150                         # Maximum optimization iterations
+  convergence_tolerance: 1e-8                 # Convergence criterion
+  gradient_tolerance: 1e-6                    # Gradient norm threshold
+  
+  # Regularization
+  parameter_regularization: 1e-6              # Small penalty on parameter deviation
+  smoothness_weight: 0.1                      # Encourage smooth parameter changes
+
+# ==============================================================================
+# 5. FABRICATION SETTINGS
+# ==============================================================================
+fabrication:
+  # Mold generation parameters
+  mold_padding: 0.02                          # Extra space around gripper (m)
+  mold_split_plane: "xy"                      # Plane to split mold ("xy", "xz", "yz")
+  
+  # Manufacturing features
+  registration_pin_diameter: 0.006            # Alignment pin diameter (m)
+  pour_spout_diameter: 0.015                  # Injection port diameter (m)
+  vent_hole_diameter: 0.002                   # Air vent diameter (m)
+  
+  # Material specifications for fabrication
+  silicone_shore_hardness: "30A"             # Target Shore A hardness
+  cure_temperature: 60                        # Recommended cure temperature (°C)
+  cure_time: 120                              # Cure time in minutes
+  
+# ==============================================================================
+# 6. OUTPUT CONFIGURATION
+# ==============================================================================
+output:
+  # File naming and paths
+  base_directory: "outputs"                   # Output directory
+  run_name: "gripper_optimization"            # Base name for this run
+  
+  # Simulation visualization
+  video_filename: "final_grasp_simulation.mp4"
+  video_fps: 25                               # Frames per second
+  video_quality: "high"                       # "low", "medium", "high"
+  
+  # Fabrication files
+  mold_filenames:
+    part_a: "mold_upper_half.stl"             # Upper mold half
+    part_b: "mold_lower_half.stl"             # Lower mold half
+    
+  # Analysis and documentation  
+  optimization_plot: "optimization_progress.png"
+  design_schematic: "final_gripper_design.png"
+  parameter_summary: "optimized_parameters.json"
+  
+  # Intermediate results (for debugging)
+  save_intermediate: false                    # Save every N iterations
+  intermediate_interval: 10                   # Save frequency
+
+# ==============================================================================
+# 7. COMPUTATIONAL SETTINGS
+# ==============================================================================
+compute:
+  # Hardware preferences
+  use_gpu: true                               # Use GPU acceleration if available
+  cpu_threads: -1                             # CPU threads (-1 = auto-detect)
+  memory_limit: 8                             # Memory limit in GB
+  
+  # Precision and numerical stability
+  float_precision: "double"                   # "single" or "double"
+  numerical_damping: 1e-4                     # Damping for numerical stability
+  
+  # Performance optimization
+  enable_profiling: false                     # Enable performance profiling
+  cache_simulation_data: true                 # Cache for faster iterations
+
+# ==============================================================================
+# 8. VALIDATION AND TESTING
+# ==============================================================================
+validation:
+  # Quick test mode (for development/debugging)
+  quick_test: false                           # Reduced simulation time/resolution
+  test_duration: 1.0                          # Test simulation duration (s)
+  test_iterations: 10                         # Test optimization iterations
+  
+  # Physical validation checks
+  check_mesh_quality: true                    # Validate generated meshes
+  check_parameter_bounds: true                # Ensure parameters stay in bounds
+  validate_physics: true                      # Check for unphysical behavior
+  
+  # Output validation
+  verify_mold_printability: true              # Check if molds can be 3D printed
+  minimum_wall_thickness: 0.001               # Minimum printable wall thickness (m)

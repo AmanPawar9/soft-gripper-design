@@ -1,0 +1,40 @@
+# Core numerical computing
+numpy>=1.21.0
+scipy>=1.7.0
+
+# Configuration management
+pyyaml>=6.0
+
+# Differentiable physics simulation
+taichi>=1.6.0
+
+# 3D mesh processing and geometry
+trimesh>=3.15.0
+# Optional trimesh dependencies for robust mesh operations
+trimesh[easy]>=3.15.0
+
+# Visualization and plotting
+matplotlib>=3.5.0
+# For video generation
+pillow>=8.3.0
+# Optional: ffmpeg-python for better video encoding
+# ffmpeg-python>=0.2.0
+
+# Scientific plotting (optional but recommended)
+seaborn>=0.11.0
+
+# Progress bars and utilities
+tqdm>=4.62.0
+
+# Optional: Advanced mesh processing
+# python-manifold3d  # For robust boolean operations
+# pymeshlab>=2022.2  # Alternative mesh processing
+
+# Development and testing (optional)
+pytest>=6.2.0
+black>=21.9.0
+flake8>=4.0.0
+
+# Documentation (optional)
+sphinx>=4.0.0
+sphinx-rtd-theme>=1.0.0
